@@ -1,0 +1,27 @@
+{
+    "name": "game-client",
+    "version": "1.0.0",
+    "description": "SuiKart Babylon.js WebGL Game Client",
+    "main": "dist/game.bundle.js",
+    "scripts": {
+        "dev": "webpack --watch --mode development",
+        "build": "webpack --mode production",
+        "serve": "webpack serve --mode development --open"
+    },
+    "dependencies": {
+        "@babylonjs/core": "^6.35.0",
+        "@babylonjs/loaders": "^6.35.0",
+        "@babylonjs/materials": "^6.35.0",
+        "cannon": "^0.6.2"
+    },
+    "devDependencies": {
+        "@types/cannon": "^0.1.9",
+        "copy-webpack-plugin": "^11.0.0",
+        "html-webpack-plugin": "^5.5.4",
+        "ts-loader": "^9.5.1",
+        "typescript": "^5.3.3",
+        "webpack": "^5.89.0",
+        "webpack-cli": "^5.1.4",
+        "webpack-dev-server": "^4.15.1"
+    }
+}

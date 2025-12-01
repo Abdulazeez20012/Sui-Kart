@@ -1,0 +1,115 @@
+version: '3.9'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: suikart-postgres
+    environment:
+      POSTGRES_USER: suikart
+      POSTGRES_PASSWORD: suikart_dev_password
+      POSTGRES_DB: suikart
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U suikart"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache & Session Store
+  redis:
+    image: redis:7-alpine
+    container_name: suikart-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Backend API
+  backend-api:
+    build:
+      context: ./backend-api
+      dockerfile: Dockerfile
+    container_name: suikart-backend
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://suikart:suikart_dev_password@postgres:5432/suikart
+      REDIS_URL: redis://redis:6379
+      PORT: 4000
+      SUI_RPC_URL: ${SUI_RPC_URL:-https://fullnode.testnet.sui.io:443}
+      ZKLOGIN_CLIENT_ID: ${ZKLOGIN_CLIENT_ID}
+      ZKLOGIN_CLIENT_SECRET: ${ZKLOGIN_CLIENT_SECRET}
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend-api:/app
+      - /app/node_modules
+    command: npm run dev
+
+  # Multiplayer Server
+  multiplayer-server:
+    build:
+      context: ./multiplayer-server
+      dockerfile: Dockerfile
+    container_name: suikart-multiplayer
+    environment:
+      NODE_ENV: development
+      REDIS_URL: redis://redis:6379
+      PORT: 2567
+      BACKEND_API_URL: http://backend-api:4000
+    ports:
+      - "2567:2567"
+    depends_on:
+      redis:
+        condition: service_healthy
+      backend-api:
+        condition: service_started
+    volumes:
+      - ./multiplayer-server:/app
+      - /app/node_modules
+    command: npm run dev
+
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend-nextjs
+      dockerfile: Dockerfile.dev
+    container_name: suikart-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_MULTIPLAYER_URL: ws://localhost:2567
+      NEXT_PUBLIC_SUI_NETWORK: testnet
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend-api
+      - multiplayer-server
+    volumes:
+      - ./frontend-nextjs:/app
+      - /app/node_modules
+      - /app/.next
+    command: npm run dev
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  default:
+    name: suikart-network

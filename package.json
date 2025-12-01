@@ -1,0 +1,63 @@
+{
+  "name": "suikart",
+  "version": "1.0.0",
+  "description": "AAA 3D Kart Racing dApp on Sui",
+  "private": true,
+  "workspaces": [
+    "frontend-nextjs",
+    "game-client",
+    "multiplayer-server",
+    "backend-api",
+    "tests"
+  ],
+  "scripts": {
+    "install:all": "npm install && npm run install:workspaces",
+    "install:workspaces": "npm install --workspaces",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:multiplayer\" \"npm run dev:frontend\" \"npm run dev:game\"",
+    "dev:frontend": "npm run dev --workspace=frontend-nextjs",
+    "dev:backend": "npm run dev --workspace=backend-api",
+    "dev:multiplayer": "npm run dev --workspace=multiplayer-server",
+    "dev:game": "npm run dev --workspace=game-client",
+    "build": "npm run build --workspaces",
+    "build:frontend": "npm run build --workspace=frontend-nextjs",
+    "build:backend": "npm run build --workspace=backend-api",
+    "build:multiplayer": "npm run build --workspace=multiplayer-server",
+    "build:game": "npm run build --workspace=game-client",
+    "test": "npm run test --workspaces",
+    "test:unit": "npm run test:unit --workspaces --if-present",
+    "test:integration": "npm run test:integration --workspace=tests",
+    "test:e2e": "npm run test:e2e --workspace=tests",
+    "test:load": "npm run test:load --workspace=tests",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:build": "docker-compose build",
+    "clean": "npm run clean --workspaces --if-present && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "prettier": "^3.1.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/suikart.git"
+  },
+  "keywords": [
+    "sui",
+    "blockchain",
+    "game",
+    "kart-racing",
+    "web3",
+    "zk-login",
+    "multiplayer"
+  ],
+  "author": "SuiKart Team",
+  "license": "MIT"
+}

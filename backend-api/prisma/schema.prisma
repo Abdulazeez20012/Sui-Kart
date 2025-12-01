@@ -1,0 +1,163 @@
+// Prisma schema for SuiKart
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String      @id @default(uuid())
+  suiAddress      String      @unique
+  suinsName       String?     @unique
+  email           String?     @unique
+  displayName     String
+  avatarUrl       String?
+  zkLoginProvider String      // google, apple, etc.
+  zkLoginSub      String      @unique
+  
+  // Stats
+  totalRaces      Int         @default(0)
+  totalWins       Int         @default(0)
+  totalDistance   BigInt      @default(0)
+  highestPosition Int         @default(0)
+  
+  // Timestamps
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  lastLoginAt     DateTime    @default(now())
+  
+  // Relations
+  karts           Kart[]
+  items           Item[]
+  raceResults     RaceResult[]
+  tournamentEntries TournamentEntry[]
+  
+  @@index([suiAddress])
+  @@index([zkLoginSub])
+}
+
+model Kart {
+  id              String    @id @default(uuid())
+  objectId        String    @unique // Sui on-chain object ID
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name            String
+  level           Int       @default(1)
+  speed           Int       @default(50)
+  acceleration    Int       @default(50)
+  handling        Int       @default(50)
+  rarity          Int       @default(1) // 1=Common, 2=Rare, 3=Epic, 4=Legendary
+  skinId          Int       @default(0)
+  
+  isStarter       Boolean   @default(false)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([userId])
+  @@index([objectId])
+}
+
+model Item {
+  id              String    @id @default(uuid())
+  objectId        String    @unique
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type            String    // engine, boost, skin
+  name            String
+  speedBonus      Int       @default(0)
+  accelerationBonus Int     @default(0)
+  handlingBonus   Int       @default(0)
+  rarity          Int       @default(1)
+  visualId        Int       @default(0)
+  
+  isListed        Boolean   @default(false)
+  listingPrice    BigInt?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([userId])
+  @@index([type])
+  @@index([isListed])
+}
+
+model Tournament {
+  id              String    @id @default(uuid())
+  objectId        String    @unique
+  
+  name            String
+  entryFee        BigInt
+  prizePool       BigInt    @default(0)
+  maxParticipants Int
+  status          String    @default("OPEN") // OPEN, RUNNING, COMPLETED, CANCELLED
+  
+  startTime       DateTime
+  endTime         DateTime?
+  winnerId        String?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  entries         TournamentEntry[]
+  
+  @@index([status])
+  @@index([startTime])
+}
+
+model TournamentEntry {
+  id              String      @id @default(uuid())
+  tournamentId    String
+  tournament      Tournament  @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  position        Int?
+  prize           BigInt?
+  
+  createdAt       DateTime    @default(now())
+  
+  @@unique([tournamentId, userId])
+  @@index([tournamentId])
+  @@index([userId])
+}
+
+model RaceResult {
+  id              String    @id @default(uuid())
+  raceId          String    // Multiplayer server race ID
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  position        Int
+  lapTime         Int       // milliseconds
+  totalTime       Int       // milliseconds
+  
+  // Anti-cheat
+  sealDigest      String?   // Seal proof digest
+  isVerified      Boolean   @default(false)
+  
+  createdAt       DateTime  @default(now())
+  
+  @@index([userId])
+  @@index([raceId])
+  @@index([createdAt])
+}
+
+model Session {
+  id              String    @id @default(uuid())
+  userId          String
+  suiAddress      String
+  token           String    @unique
+  
+  expiresAt       DateTime
+  createdAt       DateTime  @default(now())
+  
+  @@index([userId])
+  @@index([token])
+}

@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #0B6BFF;
+  --accent: #FF6B35;
+  --dark: #0F1724;
+  --light: #F8FAFC;
+}
+
+@layer base {
+  body {
+    @apply bg-dark text-light;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-satoshi font-bold;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary hover:bg-primary-dark text-white font-bold py-3 px-6 rounded-lg
+           transition-all duration-200 hover:scale-105 active:scale-95
+           shadow-lg hover:shadow-xl;
+  }
+
+  .btn-accent {
+    @apply bg-accent hover:bg-accent-dark text-white font-bold py-3 px-6 rounded-lg
+           transition-all duration-200 hover:scale-105 active:scale-95
+           shadow-lg hover:shadow-xl;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent hover:bg-dark-light text-light border-2 border-light/20
+           font-bold py-3 px-6 rounded-lg transition-all duration-200;
+  }
+
+  .card {
+    @apply bg-dark-light rounded-xl p-6 shadow-lg 
+           border border-light/10 backdrop-blur-sm;
+  }
+
+  .card-hover {
+    @apply card transition-all duration-200 hover:scale-105 hover:shadow-2xl
+           hover:border-primary/30 cursor-pointer;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+  }
+
+  .glassmorphism {
+    @apply bg-dark-light/80 backdrop-blur-md border border-light/10
+           shadow-lg rounded-xl;
+  }
+}
+
+/* Custom animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Scrollbar styles */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
